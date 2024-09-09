@@ -1,18 +1,18 @@
+////
+////  AppIntent.swift
+////  TrapScores Widgets
+////
+////  Created by Doxie Davis on 10/26/23.
+////
 //
-//  AppIntent.swift
-//  TrapScores Widgets
+//import WidgetKit
+//import AppIntents
 //
-//  Created by Doxie Davis on 10/26/23.
+//struct ConfigurationAppIntent: WidgetConfigurationIntent {
+//    static var title: LocalizedStringResource = "Configuration"
+//    static var description = IntentDescription("This is an example widget.")
 //
-
-import WidgetKit
-import AppIntents
-
-struct ConfigurationAppIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Configuration"
-    static var description = IntentDescription("This is an example widget.")
-
-    // An example configurable parameter.
-    @Parameter(title: "Favorite Emoji", default: "😃")
-    var favoriteEmoji: String
-}
+//    // An example configurable parameter.
+//    @Parameter(title: "Favorite Emoji", default: "😃")
+//    var favoriteEmoji: String
+//}

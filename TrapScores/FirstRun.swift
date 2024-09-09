@@ -25,7 +25,7 @@ struct FirstRun: View {
                             .font(.title)
                     })
                 }
-                Text("Welcome to\nTrapScores v. 2.2")
+                Text("Welcome to\nTrapScores v. 2.3")
                     .font(.title.italic())
                     .fontWeight(.bold)
                     .multilineTextAlignment(.center)

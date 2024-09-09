@@ -27,7 +27,7 @@ struct ScoringInfoView: View {
                 .font(.title.italic())
                 .fontWeight(.bold)
                 .padding(.top)
-            Text("v. 2.2")
+            Text("v. 2.3")
                 .font(.headline)
                 .opacity(0.3)
             ScrollView {

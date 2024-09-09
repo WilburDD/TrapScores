@@ -13,8 +13,8 @@ struct GraphView: View {
     
     @EnvironmentObject var roundsData: RoundsDataStack
     
-    let yValues = stride(from: 0, to: 6, by: 1) .map { $0 }
-    let totalValues = stride(from: 0, to: 26, by: 5) .map { $0 }
+//    let yValues = stride(from: 0, to: 6, by: 1) .map { $0 }
+//    let totalValues = stride(from: 0, to: 26, by: 5) .map { $0 }
     
     let graphTitle = ["Pos 1", "Pos 2", "Pos 3", "Pos 4", "Pos 5"]
     let graphOrder = ["item.pos1", "item.pos2", "item.pos3", "item.pos4", "item.pos5"]
@@ -68,8 +68,9 @@ struct GraphView: View {
                         }
                     }
                     .chartYAxis{
-                        AxisMarks(position: .trailing, values: totalValues) // << here !!
+                        AxisMarks(position: .trailing, values: [0,5,10,15,20,25]) // << here !!
                     }
+                    .chartYScale(domain: [0, 25])
                     .chartXAxis{
                         AxisMarks {
                             AxisGridLine()
@@ -102,8 +103,9 @@ struct GraphView: View {
                         }
                     }
                     .chartYAxis{
-                        AxisMarks(position: .trailing, values: yValues)  // << here !!
+                        AxisMarks(position: .trailing, values: [0, 1, 2, 3, 4, 5])  // << here !!
                     }
+                    .chartYScale(domain: [0, 5])
                     .chartXAxis{
                         AxisMarks {
                             AxisGridLine()
@@ -136,8 +138,9 @@ struct GraphView: View {
                         }
                     }
                     .chartYAxis{
-                        AxisMarks(position: .trailing, values: yValues)  // << here !!
+                        AxisMarks(position: .trailing, values: [0, 1, 2, 3, 4, 5])  // << here !!
                     }
+                    .chartYScale(domain: [0, 5])
                     .chartXAxis{
                         AxisMarks {
                             AxisGridLine()
@@ -171,8 +174,9 @@ struct GraphView: View {
                         }
                     }
                     .chartYAxis{
-                        AxisMarks(position: .trailing, values: yValues)  // << here !!
+                        AxisMarks(position: .trailing, values: [0, 1, 2, 3, 4, 5])  // << here !!
                     }
+                    .chartYScale(domain: [0, 5])
                     .chartXAxis{
                         AxisMarks {
                             AxisGridLine()
@@ -192,7 +196,6 @@ struct GraphView: View {
             .padding(.leading, 5)
             ZStack(alignment: .bottomLeading) {
                 HStack (spacing: 0) {
-                    
                     Chart {
                         ForEach(roundsData.roundsData, id: \.self) { item in
                             LineMark (
@@ -203,12 +206,12 @@ struct GraphView: View {
                             .symbol(Circle())
                             RuleMark(y:  .value("Average", roundsData.pos4Avg))
                                 .foregroundStyle(.red)
-                            
                         }
                     }
                     .chartYAxis{
-                        AxisMarks(position: .trailing, values: yValues)  // << here !!
+                        AxisMarks(position: .trailing, values: [0, 1, 2, 3, 4, 5])  // << here !!
                     }
+                    .chartYScale(domain: [0, 5])
                     .chartXAxis{
                         AxisMarks {
                             AxisGridLine()
@@ -241,8 +244,9 @@ struct GraphView: View {
                         }
                     }
                     .chartYAxis{
-                        AxisMarks(position: .trailing, values: yValues)  // << here !!
+                        AxisMarks(position: .trailing, values: [0, 1, 2, 3, 4, 5])  // << here !!
                     }
+                    .chartYScale(domain: [0, 5])
                     .chartXAxis{
                         AxisMarks {
                             AxisGridLine()

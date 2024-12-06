@@ -13,7 +13,7 @@ import MediaPlayer
 struct AllRoundsView: View {
     
     @EnvironmentObject var roundsData: RoundsDataStack
-    @AppStorage ("firstRun") var firstRun = true
+    @AppStorage("firstRun") var firstRun = true
     
     var body: some View {
         VStack{

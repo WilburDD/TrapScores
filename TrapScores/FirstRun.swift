@@ -12,7 +12,7 @@ struct FirstRun: View {
     @EnvironmentObject var roundsData: RoundsDataStack
     @Environment(\.dismiss) var dismiss
     
-    @AppStorage ("firstRun") var firstRun = true
+    @AppStorage("firstRun") var firstRun = true
     
     var body: some View {
             VStack {
@@ -25,11 +25,11 @@ struct FirstRun: View {
                             .font(.title)
                     })
                 }
-                Text("Welcome to\nTrapScores v. 2.3")
+                Text("Welcome to\nTrapScores v. 2.5")
                     .font(.title.italic())
                     .fontWeight(.bold)
                     .multilineTextAlignment(.center)
-                Text("\nThere are now 3 ways to enter your scores:")
+                Text("\nThere are 3 ways to enter your scores:")
                     .multilineTextAlignment(.center)
                 Text("1. Using the HIT or MISS button on the iPhone or iPad screen.\n2. Using a Bluetooh camera remote.\n3. Using an Apple Watch!")
                     .padding()

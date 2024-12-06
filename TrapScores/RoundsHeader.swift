@@ -28,7 +28,7 @@ struct RoundsHeader: View {
                     Spacer()
                     Text("\(roundsData.pos3Avg, specifier: "%.1f")\n\(roundsData.pos3Avg/5*100, specifier: "%.0f")%")
                     Spacer()
-                    Text("\(roundsData.pos5Avg, specifier: "%.1f")\n\(roundsData.pos4Avg/5*100, specifier: "%.0f")%")
+                    Text("\(roundsData.pos4Avg, specifier: "%.1f")\n\(roundsData.pos4Avg/5*100, specifier: "%.0f")%")
                     Spacer()
                     Text("\(roundsData.pos5Avg, specifier: "%.1f")\n\(roundsData.pos5Avg/5*100, specifier: "%.0f")%")
                     Spacer()

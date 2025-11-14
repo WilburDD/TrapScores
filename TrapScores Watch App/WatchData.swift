@@ -49,6 +49,12 @@ class WatchData: ObservableObject, Identifiable {
             container = NSPersistentCloudKitContainer(name: "TrapScoresModel")
             if inMemory {
                 container.persistentStoreDescriptions.first!.url = URL(fileURLWithPath: "/dev/null")
+            } else {
+                // Configure CloudKit options for persistent store
+                let storeDescription = container.persistentStoreDescriptions.first!
+                storeDescription.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
+                storeDescription.setOption(true as NSNumber, forKey: NSPersistentStoreRemoteChangeNotificationPostOptionKey)
+                storeDescription.cloudKitContainerOptions = NSPersistentCloudKitContainerOptions(containerIdentifier: "iCloud.com.doxiedavis.TrapScores")
             }
             container.loadPersistentStores(completionHandler: { (storeDescription, error) in
                 if let error = error as NSError? {
@@ -123,7 +129,7 @@ class WatchData: ObservableObject, Identifiable {
     func syncToCloudKit() async {
         // Access the container and cast to NSPersistentCloudKitContainer
         guard let cloudKitContainer = PersistenceController.shared.container as? NSPersistentCloudKitContainer else {
-            print("Error: Container is not an NSPersistentCloudKitContainer")
+            print("CloudKit Sync Error: Container is not an NSPersistentCloudKitContainer")
             return
         }
         
@@ -133,8 +139,9 @@ class WatchData: ObservableObject, Identifiable {
             if viewContext.hasChanges {
                 do {
                     try viewContext.save()
+                    print("CloudKit Sync: Saved view context before sync")
                 } catch {
-                    print("Error saving view context before sync: \(error)")
+                    print("CloudKit Sync Error: Error saving view context before sync: \(error)")
                     return
                 }
             }
@@ -159,15 +166,19 @@ class WatchData: ObservableObject, Identifiable {
                 // Save the background context to ensure CloudKit processes the changes
                 if backgroundContext.hasChanges {
                     try backgroundContext.save()
+                    print("CloudKit Sync: Saved background context to trigger export")
+                } else {
+                    print("CloudKit Sync: No changes in background context, but fetch should trigger export")
                 }
             } catch {
-                print("Error triggering CloudKit export: \(error)")
+                print("CloudKit Sync Error: Error triggering CloudKit export: \(error)")
             }
         }
         
         // Give CloudKit a moment to process the export
         // This ensures the changes are pushed to CloudKit immediately
         try? await Task.sleep(nanoseconds: 500_000_000) // 0.5 seconds
+        print("CloudKit Sync: Sync operation completed")
     }
 }
 //

@@ -92,6 +92,12 @@ class RoundsDataStack: ObservableObject, Identifiable {
             container = NSPersistentCloudKitContainer(name: "TrapScoresModel")
             if inMemory {
                 container.persistentStoreDescriptions.first!.url = URL(fileURLWithPath: "/dev/null")
+            } else {
+                // Configure CloudKit options for persistent store
+                let storeDescription = container.persistentStoreDescriptions.first!
+                storeDescription.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
+                storeDescription.setOption(true as NSNumber, forKey: NSPersistentStoreRemoteChangeNotificationPostOptionKey)
+                storeDescription.cloudKitContainerOptions = NSPersistentCloudKitContainerOptions(containerIdentifier: "iCloud.com.doxiedavis.TrapScores")
             }
             container.loadPersistentStores(completionHandler: { (storeDescription, error) in
                 if let error = error as NSError? {
@@ -369,23 +375,52 @@ class RoundsDataStack: ObservableObject, Identifiable {
             return
         }
         
-        // Trigger CloudKit to sync by performing a lightweight fetch
-        // This forces CloudKit to check for changes and sync them
-        let context = cloudKitContainer.viewContext
-        await context.perform {
-            // Perform a lightweight fetch to trigger CloudKit sync
-            let request = NSFetchRequest<RoundEntity>(entityName: "RoundEntity")
-            request.fetchLimit = 1
-            do {
-                _ = try context.fetch(request)
-            } catch {
-                print("Error triggering sync fetch: \(error)")
+        // Ensure view context is saved first (should already be done, but double-check)
+        let viewContext = cloudKitContainer.viewContext
+        await viewContext.perform {
+            if viewContext.hasChanges {
+                do {
+                    try viewContext.save()
+                    print("CloudKit Sync: Saved view context before sync")
+                } catch {
+                    print("Error saving view context before sync: \(error)")
+                    return
+                }
             }
         }
         
-        // Give CloudKit a brief moment to process the sync
+        // Use a background context to force CloudKit to export pending changes
+        // This is more reliable than relying on automatic background sync
+        let backgroundContext = cloudKitContainer.newBackgroundContext()
+        backgroundContext.automaticallyMergesChangesFromParent = true
+        
+        await backgroundContext.perform {
+            do {
+                // Refresh the background context to see changes from the view context
+                backgroundContext.refreshAllObjects()
+                
+                // Perform a lightweight fetch on the background context
+                // This triggers CloudKit to process and export pending changes
+                let request = NSFetchRequest<RoundEntity>(entityName: "RoundEntity")
+                request.fetchLimit = 1
+                _ = try backgroundContext.fetch(request)
+                
+                // Save the background context to ensure CloudKit processes the changes
+                if backgroundContext.hasChanges {
+                    try backgroundContext.save()
+                    print("CloudKit Sync: Saved background context to trigger export")
+                } else {
+                    print("CloudKit Sync: No changes in background context, but fetch should trigger export")
+                }
+            } catch {
+                print("Error triggering CloudKit export: \(error)")
+            }
+        }
+        
+        // Give CloudKit a moment to process the export
         // This ensures the changes are pushed to CloudKit immediately
-        try? await Task.sleep(nanoseconds: 300_000_000) // 0.3 seconds
+        try? await Task.sleep(nanoseconds: 500_000_000) // 0.5 seconds
+        print("CloudKit Sync: Sync operation completed")
     }
     
 }
